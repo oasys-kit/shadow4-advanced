@@ -794,6 +794,17 @@ class S4HybridScreen(OpticalElement):
     def _get_hybrid_screen(self) -> _ShadowOEHybridScreen: return self.__hybrid_screen
     def _get_calculation_type(self) -> HybridCalculationType: return self.__calculation_type
 
+    def interthickness(self):
+        """
+        The hybrid screen is a virtual element (p=q=0) that does not occupy space along the optical axis.
+        Required by shadow4 beamline tools (e.g. focnew_scan_full_beamline, S4Beamline.distances_summary).
+
+        Returns
+        -------
+        float
+        """
+        return 0.0
+
     def to_python_code(self, **kwargs):
         txt = "\nfrom shadow4_advanced.beamline.optical_elements.hybrid.s4_hybrid_screen import S4HybridScreen"
         txt += "\n\ncalculation_type=%i" % self.__calculation_type
