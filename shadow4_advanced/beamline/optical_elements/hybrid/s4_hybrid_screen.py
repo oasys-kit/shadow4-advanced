@@ -816,10 +816,16 @@ class S4HybridScreenElement(S4BeamlineElement):
     def __init__(self, hybrid_screen: S4HybridScreen, hybrid_input_parameters : HybridInputParameters):
         self.__hybrid_input_parameters = hybrid_input_parameters
 
+        # For KB calculations the wrapped beam is [beam before KB mirror 2, beam after KB mirror 2]: the list is needed by
+        # the hybrid calculation (kept in the input parameters), but the beam incident on the screen is the last one.
+        # Storing the list as input beam breaks generic beamline tools (e.g. focnew_scan_full_beamline).
+        wrapped_beam = self.__hybrid_input_parameters.beam.wrapped_beam
+        input_beam   = wrapped_beam[-1] if isinstance(wrapped_beam, (list, tuple)) else wrapped_beam
+
         super(S4HybridScreenElement, self).__init__(optical_element=hybrid_screen,
                                                     coordinates=ElementCoordinates(p=0, q=0, angle_radial=0.0, angle_radial_out=np.pi, angle_azimuthal=0.0),
                                                     movements=None,
-                                                    input_beam=self.__hybrid_input_parameters.beam.wrapped_beam)
+                                                    input_beam=input_beam)
 
     def trace_beam(self, **params):
         hybrid_screen    = self.get_optical_element()._get_hybrid_screen()
